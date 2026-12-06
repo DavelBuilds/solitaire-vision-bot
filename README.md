@@ -1,5 +1,7 @@
 # solitaire-vision-bot
 
+[![tests](https://github.com/DavelBuilds/solitaire-vision-bot/actions/workflows/tests.yml/badge.svg)](https://github.com/DavelBuilds/solitaire-vision-bot/actions/workflows/tests.yml)
+
 **dsbot**: a computer-vision bot for Disney Solitaire
 
 A Python bot that watches a mobile card game running in an Android emulator, works out the
