@@ -1,0 +1,15 @@
+# Copy to dsbot.toml and change what you need. Every line is optional.
+# Run `dsbot devices` to see your BlueStacks instances and their names.
+
+# The instance to watch (Advisor) or collect on (Collector): display name, instance name or serial.
+# device = "BlueStacks App Player"
+
+# Instances nothing may tap unless you pass --main for that run.
+# protect = ["BlueStacks App Player 1"]
+
+# The only instance Auto mode may play on: a spare account you do not mind losing coins on.
+# throwaway = "BlueStacks App Player"
+
+# Only needed if BlueStacks is not in its usual place.
+# adb = "C:/Program Files/BlueStacks_nxt/HD-Adb.exe"
+# bluestacks_conf = "C:/ProgramData/BlueStacks_nxt/bluestacks.conf"

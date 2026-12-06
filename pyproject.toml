@@ -1,0 +1,24 @@
+[project]
+name = "dsbot"
+version = "1.0.0"
+description = "A computer-vision bot that reads, advises on and plays a mobile solitaire game in BlueStacks"
+license = "MIT"
+readme = "README.md"
+requires-python = ">=3.11"
+dependencies = [
+    "numpy",
+    "opencv-python-headless",
+]
+
+[project.scripts]
+dsbot = "dsbot.cli:main"
+
+[project.optional-dependencies]
+dev = ["pytest"]
+
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[tool.setuptools.packages.find]
+where = ["src"]

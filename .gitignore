@@ -1,0 +1,19 @@
+# Recordings, logs and run output (19 GB, some from the main account)
+runs/
+
+# Test data: a separate download, attached to the GitHub release (tools/test_data.py)
+tests/frames/
+dataset/
+dsbot-test-data.zip
+
+# This machine's settings: copy dsbot.example.toml to dsbot.toml
+dsbot.toml
+
+# Python
+.venv/
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+build/
+dist/
