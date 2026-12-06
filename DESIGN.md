@@ -1105,7 +1105,8 @@ others) is the current work.
    out (3,153 in all). tests/conftest.py skips, rather than fails, the tests that need data
    that is missing (86 pass and 115 skip with none). A copy holding only the tracked files
    plus the zip passes all 226 tests. README rewritten as the project's front page (how it
-   works, results, disclaimer). `git init` done; nothing committed or pushed yet.
+   works, results, disclaimer). Published 2026-12-06 as the public repo
+   DavelBuilds/solitaire-vision-bot (MIT), with release v1.0 carrying the test-data zip.
 8. **Event screens with no X.** The "Chef's Kitchen is open" intro (COOK! button, no X) sat
    untouched for 27 min in the 2026-11-24 Collector run. Collector and Auto need a safe way past it.
    **Auto: done 2026-12-06 (the user's word, after clearing it by hand at 01:35 in the throwaway
