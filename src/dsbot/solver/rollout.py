@@ -255,6 +255,10 @@ class RolloutSolver(GreedySolver):
 
     def paid(self, state: GameState, rules: Rules, p: float) -> Advice:
         e = state.economy
+        if state.hidden:
+            # Live 2026-12-06 04:48: +5 draws judged 85% to finish three cards on the carpet;
+            # its roll held more, twice. The user buys only once every card shows.
+            return Advice(GIVE_UP, "cards are still hidden (carpet roll or portrait), so no buy can be judged: give up", odds=p)
         buys, prices, labels = [], [], []
         if can_buy_wild(state) and e.wild_price is not None:
             buys.append(BUY_WILD)

@@ -99,6 +99,9 @@ class GameState:
     # Puzzle-piece tiles still to collect: for each, the board cards lying on it. Used only to
     # break ties between moves (the user, 2026-12-04: prefer cards with puzzle pieces).
     pieces: list[frozenset[int]] = field(default_factory=list)
+    # Cards the screen does not show yet: under the red carpet's roll or a portrait (not in
+    # `board` at all). While true, nothing can say a buy finishes the level.
+    hidden: bool = False
 
     def copy(self) -> "GameState":
         """A copy whose mutable parts are independent (much faster than deepcopy)."""

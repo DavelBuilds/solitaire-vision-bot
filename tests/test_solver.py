@@ -480,3 +480,19 @@ def test_rollout_ties_go_to_the_play_that_turns_more_cards_over():
     s = make(cards, waste=(13, "c"), stock=10)
     picks = {RolloutSolver(rollout=RolloutConfig(seed=k)).advise(s).move for k in range(5)}
     assert picks == {Move(MoveKind.PLAY, 2)}
+
+
+def test_no_buy_while_cards_are_hidden():
+    from dsbot.solver.rollout import RolloutSolver
+
+    # Live 2026-12-06 04:48 and 04:53 (level 172): +5 draws judged 83-85% to finish the three
+    # cards showing on the carpet, bought twice, and the roll held more both times.
+    s = _late([up(0, 2)])
+    s.hidden = True
+    for solver in (RolloutSolver(SolverConfig(level_losses=6, max_spend=6000)),
+                   GreedySolver(SolverConfig(max_spend=6000, value_margin=10.0)),
+                   GreedySolver(SolverConfig(max_spend=6000, finishing_wild_only=True))):
+        advice = solver.advise(s)
+        assert advice.move == GIVE_UP and "hidden" in advice.reason
+    s.hidden = False
+    assert RolloutSolver(SolverConfig(level_losses=6, max_spend=6000)).advise(s).move == BUY_WILD

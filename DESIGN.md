@@ -1174,6 +1174,35 @@ others) is the current work.
    and 0.10 did no better on the first 3,000 (1,412 and 1,408 against 1,415 at 0.05 and 1,400
    off). On the replayed frame it now picks Q♦ in 4 of 6 rollout seeds (3 of 6 before). Test:
    `test_rollout_ties_go_to_the_play_that_turns_more_cards_over` (fails with it off). Full suite 222 passed.
+9c. **The red carpet hides cards: no buy while its roll shows, and cards in its shade are
+   read: done 2026-12-06 (the user's word: "push the fixes").** Throwaway runs on 12-06 lost
+   level 172, a red-carpet level, 19 times (03:00 cap 0, 12; 04:33 cap 6,000, 7 before it was
+   stopped). At 04:48 and 04:53 the bot bought +5 draws for 4,600, judged 85% and 83% to finish
+   the three cards showing, and failed both times: playing them unrolled the carpet onto more
+   cards. Cards under the roll (and under a portrait) are not in the state at all, so every
+   finish chance counted only what showed; the 03:00 run's "a wild finishes 100%" on 172 was
+   wrong the same way (its 0 cap kept it from buying). Run stopped at 05:10 (spent 9,200).
+   The user then played the level while it was recorded (`runs/20261206-051240`, 05:12-05:18,
+   levels 172 and 173 won) and bought a wild on 172 only once the carpet had fully unrolled.
+   Fix: `carpet_rolled` (vision/board.py): on each row with at least 150 carpet-red pixels, look
+   just past the last one; an unrolled carpet ends in a gold edge (0.9-1.0 gold there), the roll
+   in floor (0.0). Over 1,165 board frames it agrees with a fixed-strip test on all 479 clear
+   rolls, and is right where they differ (rolls just off the strip; an unrolled edge inside it).
+   `GameState.hidden` = a rolled carpet or a portrait; while true, both solvers' paid buys and
+   `--finishing-wild-only` give up ("cards are still hidden"). Free wilds and free draws are
+   still used. At the 73 give-ups of 12-03..06, 14 had the roll up and none a portrait.
+   The recording also showed a missed play: at 05:13:51, with K♥ on the waste, the A♦ against
+   the roll was not seen (its shaded right strip fell outside even the pale mask, so the rescued
+   box was 101 px wide, the ♦ cut off, and the suit did not read), and the 4♣ below it read as
+   4♠. `_widened` adds card-width boxes keeping the left or right edge, and the rescue pass now
+   keeps the best read in each spot (`_quality`) rather than the first. Over 1,193 recorded
+   boards, 33 change, all beside the roll: cards newly seen (checked by eye) or ♠ corrected to
+   ♣; none lost. Compared with the user's moves over the recording, the Advisor mostly agreed;
+   where it did not (5 spots), 200-playout scores put it level or ahead (82% vs 73%, 79 vs 74,
+   92 vs 90, 74 vs 76, 22 vs 22), but that is its own measure. The user won both levels by
+   buying (a 5,800 wild; two at 19,500 on 173), not by playing differently. Tests:
+   `test_carpet_roll_means_cards_are_hidden`, `test_no_buy_while_cards_are_hidden`,
+   `test_cards_in_the_carpet_rolls_shade_are_read`. Full suite 232 passed.
 10. **Test gaps on throwaway frames.** Main-only cases still lack a throwaway frame: red-carpet
    cards over bonuses, tilted/shaded carpet cards, the same-suit card under a played runner,
    mixed-case "Tap to Continue", the WIN screen with the Play Services banner, and a priced undo.

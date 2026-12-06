@@ -121,6 +121,7 @@ class Board:
     stock_count: int
     stock_wild_depths: list[int]  # draws away, 0 is the next draw
     tiles: list["PieceTile"] = field(default_factory=list)
+    carpet_rolled: bool = False  # the red carpet still ends in its roll: cards are hidden under it
 
     @property
     def playable(self) -> list[int]:
@@ -222,6 +223,25 @@ def _narrowed(detection: Detection) -> list[Detection]:
     return boxes
 
 
+def _widened(detection: Detection) -> list[Detection]:
+    """Boxes of card width keeping the left or the right edge, for a face box made too narrow
+    by shade: live 2026-12-06 05:13 (level 172), an A♦ beside the carpet roll lost its shaded
+    right strip from even the pale mask, so its suit was cut off, it did not read, and an
+    open A on a K was missed (the 4♣ under it read as a 4♠ the same way)."""
+    tl, tr, br, bl = detection.corners.astype(np.float64)
+    width, height = np.linalg.norm(tr - tl), np.linalg.norm(bl - tl)
+    target = height / FULL_ASPECT
+    if width == 0 or target - width < 6:
+        return []
+    across = (tr - tl) / width
+    boxes = []
+    for left in (tl, tr - across * target):
+        new = np.array([left, left + across * target, left + across * target + (bl - tl), bl + (left - tl)], dtype=np.float32)
+        top = new[1] - new[0]
+        boxes.append(Detection(new, tuple(float(v) for v in new.mean(axis=0)), float(np.degrees(np.arctan2(top[1], top[0]))), detection.area))
+    return boxes
+
+
 def _refits(detection: Detection) -> list[Detection]:
     """Boxes to try when a card did not read because its outline is the wrong height.
 
@@ -306,7 +326,7 @@ def _rescued_faces(image: np.ndarray, known: list[Detection], others: list[Detec
             top = corners[1] - corners[0]
             center = tuple(float(v) for v in corners.mean(axis=0))
             face = Detection(corners, center, float(np.degrees(np.arctan2(top[1], top[0]))), cv2.contourArea(contour))
-            found += [face, *_refits(face), *_narrowed(face)]
+            found += [face, *_refits(face), *_narrowed(face), *_widened(face)]
     return found
 
 
@@ -471,6 +491,31 @@ def _find_tiles(hsv: np.ndarray, objects: list[BoardObject]) -> list[PieceTile]:
         covers = [n for n, o in enumerate(objects) if o.kind in ("card", "bonus", "question", "wild") and grown.touches(masks[n])]
         tiles.append(PieceTile(contour, _center(contour), area, covers))
     return tiles
+
+
+# The red carpet (live 2026-12-06, level 172): it unrolls to the right as cards are cleared.
+# While cards are still under it, its right end is the red roll, with the floor beyond; once
+# unrolled, it ends in a gold edge with tassels. So on each row with enough carpet, look just
+# past the last red pixel for gold.
+CARPET_RED = (((0, 150, 110), (7, 255, 255)), ((172, 150, 110), (180, 255, 255)))
+CARPET_EDGE_GOLD = ((15, 110, 170), (35, 255, 255))
+CARPET_ROWS = range(180, 640, 10)
+CARPET_MIN_RED = 150  # red pixels a row needs (x 700-1600) to count; cards cover the rest
+CARPET_MIN_ROWS = 8
+CARPET_EDGE_GOLD_SHARE = 0.3  # an unrolled edge is 0.9-1.0 gold; a roll's end 0.0
+
+
+def carpet_rolled(hsv: np.ndarray) -> bool:
+    red = (cv2.inRange(hsv, *CARPET_RED[0]) | cv2.inRange(hsv, *CARPET_RED[1])) > 0
+    gold = cv2.inRange(hsv, *CARPET_EDGE_GOLD) > 0
+    shares = []
+    for y in CARPET_ROWS:
+        xs = np.nonzero(red[y, 700:1600])[0]
+        if len(xs) < CARPET_MIN_RED:
+            continue
+        end = 700 + int(xs.max())
+        shares.append(float(gold[y, end + 2:end + 30].mean()) if end < 1570 else 0.0)
+    return len(shares) >= CARPET_MIN_ROWS and float(np.median(shares)) < CARPET_EDGE_GOLD_SHARE
 
 
 def _yellow_share(hsv: np.ndarray, contour: np.ndarray) -> float:
@@ -713,6 +758,9 @@ class BoardReader:
             read = self.cards.read(crop)
             if read.known:
                 rescued.append((candidate, crop, read))
+        # The best read in each spot wins: a box cut short by shade can still read, with the
+        # wrong suit (live 2026-12-06: a 4♣ beside the carpet roll as 4♠), next to a whole one.
+        rescued.sort(key=lambda r: _quality(r[2]), reverse=True)
         for candidate, crop, read in rescued:
             x, y = candidate.center
             if any(np.hypot(x - o.center[0], y - o.center[1]) < 60 for o in objects if o.read and o.read.known):
@@ -784,4 +832,4 @@ class BoardReader:
         count, wilds = _read_stock(cv2.inRange(region, *BLUE), cv2.inRange(region, *GOLD))
         gold, _ = cv2.findContours(cv2.inRange(hsv[y0:y1, WASTE_X[0]:WASTE_X[1]], *GOLD), cv2.RETR_EXTERNAL, cv2.CHAIN_APPROX_SIMPLE)
         waste_is_wild = waste is None and any(cv2.contourArea(c) >= 12000 for c in gold)
-        return Board(objects, waste, waste_is_wild, count, wilds, _find_tiles(hsv, objects))
+        return Board(objects, waste, waste_is_wild, count, wilds, _find_tiles(hsv, objects), carpet_rolled(hsv))

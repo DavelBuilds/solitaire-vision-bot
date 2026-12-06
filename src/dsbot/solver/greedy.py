@@ -199,6 +199,8 @@ class GreedySolver:
         reserve = e.entry if self.config.reserve is None else self.config.reserve
         if not (can_buy_wild(state) and e.wild_price is not None):
             return Advice(GIVE_UP, "no play and no wild to buy: give up and replay", odds=p)
+        if state.hidden:
+            return Advice(GIVE_UP, "cards are still hidden (carpet roll or portrait): give up and replay", odds=p)
         if not self.wild_finishes(state, rules):
             return Advice(GIVE_UP, "no play, and a wild would not finish the board: give up and replay", odds=p)
         price = e.wild_price
@@ -240,6 +242,8 @@ class GreedySolver:
     def paid(self, state: GameState, rules: Rules, p: float) -> Advice:
         """Stuck with the pile empty and nothing free: buy a wild or +N draws, or give up."""
         e = state.economy
+        if state.hidden:
+            return Advice(GIVE_UP, "cards are still hidden (carpet roll or portrait), so no buy can be judged: give up", odds=p)
         needed = self.unlocks_needed(state)
         win_value = payout(state, rules) * self.config.value_margin
         reserve = e.entry if self.config.reserve is None else self.config.reserve

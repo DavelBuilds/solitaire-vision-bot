@@ -88,3 +88,24 @@ def test_a_wild_under_a_card_is_not_a_piece_tile(reader, stamp):
     # corner is not found as a wild object, and its face read as a tile under those cards.
     board = board_at(reader, f"20261205-005717/{stamp}")
     assert not any(690 < t.center[0] < 910 and 300 < t.center[1] < 520 for t in board.tiles)
+
+
+@pytest.mark.parametrize("key, rolled", [
+    ("20261206-043348/044820_932", True),    # level 172: three cards show, more under the roll
+    ("20261206-004251/010957_787", True),
+    ("20261206-004251/011459_298", False),   # unrolled: the gold edge and tassels
+    ("20261204-040044/040157_528", False),   # no carpet at all
+])
+def test_carpet_roll_means_cards_are_hidden(reader, key, rolled):
+    assert board_at(reader, key).carpet_rolled is rolled
+
+
+def test_cards_in_the_carpet_rolls_shade_are_read(reader):
+    # The user's play, 2026-12-06 05:13 (level 172): A♦ and 4♣ sit against the roll, their
+    # right strips in shade. The A♦ was not seen, so an open A on the K♥ was missed, and the
+    # 4♣ read as a 4♠.
+    from conftest import FRAMES
+    board = reader.read(cv2.imread(str(FRAMES / "20261206-051240" / "000079_051351.png")))
+    cards = {(o.read.rank, o.read.suit) for o in board.objects if o.read and o.read.known}
+    assert cards == {("A", "d"), ("4", "c"), ("2", "h"), ("8", "c"), ("3", "s"), ("5", "h")}
+    assert board.waste.rank == "K" and board.carpet_rolled

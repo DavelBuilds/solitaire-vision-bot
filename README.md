@@ -68,7 +68,7 @@ and K on A.*
 - **Live, unattended:** a 10-hour overnight run with no crashes or stuck screens. In the latest
   hour, with up to 6,000 coins allowed for buys, it won 5 of 12 levels and bought one wild,
   which finished the level it was bought for.
-- **Tests:** 226 tests, most of them on recorded game frames.
+- **Tests:** 232 tests, most of them on recorded game frames.
 
 [`DESIGN.md`](DESIGN.md) is the full engineering log: the game rules as discovered, each reader
 fault found in live runs and how it was fixed and measured, the solver experiments, and the

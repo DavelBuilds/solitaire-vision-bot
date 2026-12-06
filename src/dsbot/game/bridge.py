@@ -122,7 +122,9 @@ def to_state(
     if waste.rank is not None and waste.suit and (waste.rank, waste.suit) not in (seen or ()):
         played.append((waste.rank, waste.suit))
     pieces = [frozenset(n for n in t.covered_by if n in cards) for t in board.tiles]
-    state = GameState(cards, {}, waste, stock, streak, economy, played=played, pieces=[p for p in pieces if p])
+    hidden = board.carpet_rolled or any(o.kind == "portrait" for o in board.objects)
+    state = GameState(cards, {}, waste, stock, streak, economy, played=played, pieces=[p for p in pieces if p],
+                      hidden=hidden)
     return Reading(state, issues, stock_capped=stock_count >= MAX_VISIBLE_STOCK)
 
 
