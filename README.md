@@ -74,6 +74,24 @@ and K on A.*
 fault found in live runs and how it was fixed and measured, the solver experiments, and the
 safety rules.
 
+## Known limits
+
+- **One screen setup.** The templates were made in BlueStacks 5 at 1600 x 900, 240 DPI. Other
+  sizes and other emulators are untested and will most likely not read.
+- **Tested in WSL.** It runs from WSL on Windows. Python run directly on Windows should work
+  but has not been tried.
+- **New screens stop Auto.** The game adds events and tutorials often. A screen the bot has not
+  seen makes it wait, press back at most twice, then stop and save the screenshot; each new
+  one needs a template and a rule. Collector mode leaves event intros with no close X (the
+  cooking event's COOK!) alone, where Auto taps through.
+- **The solver's model is simplified.** Playouts ignore runner cards' movement, the outcome of
+  "?" cards and streak rewards. The daily chase event's bonus for a run of wins is not counted
+  when deciding to give up. A +4 bonus card has no template yet and counts as +0.
+- **Buying is tuned on one account.** The buy-or-give-up rule's starting win rate (40% a try)
+  comes from one spare account's history, and the count of losses on a level starts again
+  with each run.
+- **Advisor pace.** A suggestion comes about 1.5 to 5 seconds after the cards stop moving.
+
 ## What you need
 
 - Windows 10/11 with **BlueStacks 5**, the game installed and signed in.
