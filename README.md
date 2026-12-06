@@ -17,6 +17,12 @@ It has three modes:
   reward, for hours at a time. It taps nothing else unless you ask.
 - **Auto** (`dsbot auto`) plays levels by itself, on a spare account only.
 
+![The Advisor on a red-carpet level: it has read every card, including the tilted ones, and suggests playing 3♣ (green), then 2♣, A♥ and K♣ (yellow, in order)](docs/advisor-red-carpet.jpg)
+
+*The Advisor on a red-carpet level. It has read every card, tilted ones included, and plans a
+four-card run: 3♣ now (green), then 2♣, A♥ and K♣ (yellow). Ranks wrap round, so A plays on 2
+and K on A.*
+
 > **Disclaimer.** This is a personal project, not affiliated with or endorsed by Disney or the
 > game's developer. Game names belong to their owners; the small image templates in
 > `templates/` are cut from the game's screen so the bot can recognise it. Automating a game may
