@@ -66,8 +66,10 @@ and K on A.*
   V2 about 48%. A later tweak (V2 breaks near-ties toward plays that turn more cards over) was
   kept only after it won more of 6,000 levels: 47.3% against 46.5%.
 - **Live, unattended:** a 10-hour overnight run with no crashes or stuck screens. In the latest
-  hour, with up to 6,000 coins allowed for buys, it won 5 of 12 levels and bought one wild,
-  which finished the level it was bought for.
+  hour, with up to 6,000 coins a level allowed for buys, it won 5 of 10 levels with 504 taps
+  and no refused ones. It bought twice (+5 draws each time, judged 92% and 85% likely to finish)
+  and both buys finished their level; everywhere else it judged a buy not worth its price and
+  gave up.
 - **Tests:** 232 tests, most of them on recorded game frames.
 
 [`DESIGN.md`](DESIGN.md) is the full engineering log: the game rules as discovered, each reader
